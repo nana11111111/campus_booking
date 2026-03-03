@@ -10,14 +10,27 @@ const app = express();
 
 
 // CORS configuration
-const corsOrigin = process.env.CORS_ORIGIN || "http://localhost:3000";
-const corsOptions = {
-  origin: corsOrigin.split(","),
-  credentials: true,
-  optionsSuccessStatus: 200,
-};
+// CORS configuration
+const allowedOrigins = [
+  "http://localhost:3000",
+  "https://campus-booking-ui.onrender.com",
+];
 
-app.use(cors(corsOptions));
+app.use(
+  cors({
+    origin: function (origin, callback) {
+      // allow requests with no origin (like mobile apps or curl)
+      if (!origin) return callback(null, true);
+
+      if (allowedOrigins.includes(origin)) {
+        return callback(null, true);
+      } else {
+        return callback(new Error("Not allowed by CORS"));
+      }
+    },
+    credentials: true,
+  })
+);
 app.use(express.json());
 
 app.get("/", (req, res) => res.json({ message: "Campus Booking API running ✅" }));
